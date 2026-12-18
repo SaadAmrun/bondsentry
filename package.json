@@ -1,0 +1,44 @@
+{
+  "name": "elyra-bondsentry",
+  "version": "0.1.0",
+  "description": "BondSentry: pre-payment counterparty due diligence agent for Elyra. Live on-chain checks at a pinned block, deterministic GO/CAUTION/NO-GO score, signed reproducible proof report.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "bondsentry": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "tsc -p tsconfig.test.json && node --test \"dist-test/test/*.test.js\"",
+    "check": "npm run build --silent && node dist/cli.js",
+    "agent": "npm run build --silent && node dist/agent.js",
+    "setup:sdk": "bash scripts/setup-sdk.sh"
+  },
+  "peerDependencies": {
+    "@elyra/agent-sdk": "*"
+  },
+  "peerDependenciesMeta": {
+    "@elyra/agent-sdk": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5"
+  },
+  "keywords": [
+    "elyra",
+    "agent",
+    "due-diligence",
+    "escrow",
+    "security",
+    "ethereum",
+    "sepolia"
+  ]
+}
