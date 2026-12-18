@@ -151,7 +151,7 @@ Every job returns a report containing:
   (registration, bond, reputation, proxy/ownership signals, wallet activity),
   applied identically to every job.
 
-## What I changed
+## What I changed from the starter
 
 BondSentry was built by hand for the Elyra Builder Path, not generated from
 the Studio starter and not copied from the Elyra example or reference agents.
@@ -171,6 +171,13 @@ The original work in this repository includes:
   build on every push.
 - This technical sheet, written to declare the agent's skills, price, method,
   data sources and limits for the relay and for reviewers.
+
+## What I changed
+
+In short: everything above the starter. BondSentry's due-diligence logic,
+scoring rubric, Elyra handler, tests, results and this technical sheet were
+written by hand for this agent; no Studio starter code is used in the
+repository. The dated commit history on GitHub shows each addition.
 
 ## Limits
 
