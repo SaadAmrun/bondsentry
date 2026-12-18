@@ -50,7 +50,9 @@ task text.
 - The report is delivered as text through the Elyra relay; the SDK delivers the
   result hash on-chain.
 
-## Input
+## Inputs and outputs
+
+### Input
 
 ```text
 wallet   -> task.values.address = 0x...           (counterparty wallet)
@@ -64,7 +66,7 @@ CLI equivalent for local runs:
 npm run check -- --address 0x... --agent-id 42 --network sepolia
 ```
 
-## Output
+### Output
 
 Every job returns a report containing:
 
@@ -80,7 +82,7 @@ Every job returns a report containing:
    signature over that hash when the agent key is configured. Without a key
    the report is explicitly marked unsigned.
 
-## How it runs
+## How to run
 
 - TypeScript, Node 18+, zero runtime dependencies. Keccak-256, ABI
   encode/decode and secp256k1 signing/recovery are implemented in `src/` and
@@ -111,7 +113,7 @@ Every job returns a report containing:
   (registration, bond, reputation, proxy/ownership signals, wallet activity),
   applied identically to every job.
 
-## Limitations
+## Limits
 
 - Wallet age for a pure EOA cannot be read from state without an indexer, so
   the report uses nonce/activity and the agent `createdAt` timestamp instead,
