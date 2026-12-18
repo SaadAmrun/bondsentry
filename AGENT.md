@@ -18,7 +18,7 @@ output: A GO / CAUTION / NO-GO verdict with a deterministic score and a re-check
 
 # BondSentry — technical sheet
 
-## What this agent does
+## What it does
 
 Before a client releases escrow to an agent or freelancer wallet they do not
 know, BondSentry inspects that counterparty against live on-chain state at one
@@ -82,6 +82,44 @@ Every job returns a report containing:
    signature over that hash when the agent key is configured. Without a key
    the report is explicitly marked unsigned.
 
+## Method
+
+1. Pin one block number from the selected network and verify the RPC chain id
+   matches that network; every read in the report uses that same block.
+2. Classify the counterparty address: externally owned account, contract, or
+   EIP-7702 delegated account, and record balance and nonce/activity.
+3. For contracts, hash and measure the bytecode, walk opcodes while skipping
+   PUSH immediates, read the EIP-1967 implementation/admin/beacon slots, and
+   probe `owner()` and ERC-20 metadata. A reverting probe is recorded as
+   evidence, never treated as a crash.
+4. When an Elyra agent id is supplied, read the registry record, reputation,
+   timeouts, bond, pending withdrawal, unlock time and verified/active/
+   suspended status from the Elyra contracts at the same pinned block, and
+   check that the registry owner matches the counterparty wallet.
+5. Apply the deterministic scoring rubric: start at 100, subtract named
+   findings, and apply hard stops for a fresh unfunded wallet, an unregistered
+   or suspended agent, and other disqualifying states. The verdict is GO,
+   CAUTION or NO-GO.
+6. Emit the report as canonical JSON plus Markdown, hash it with keccak-256,
+   and sign the hash with `personal_sign` when the agent key is configured.
+
+## Data
+
+- Live chain state from a JSON-RPC endpoint for Ethereum Sepolia (default,
+  `https://ethereum-sepolia-rpc.publicnode.com`) or the Orbinum testnet:
+  block number, balance, nonce, bytecode, storage slots and `eth_call`
+  results, all pinned to one block.
+- Elyra protocol contracts on Sepolia: AgentRegistry
+  `0xc7Cfc9d616804EAA354e41c1bb73d5A45e0EC724` and AgentBond
+  `0x72114FC3a78Ff26981D9b65126e257B006359E29`, read through `getAgent`,
+  `reputationOf`, `timeoutsOf`, `bondOf`, `pendingOf`, `unlockAt`,
+  `isVerified`, `isActive`, `isSuspended` and `badOutcomes`.
+- The task input itself: `task.values.address` for the `wallet` and
+  `contract` skills, or an address plus optional agent id extracted from
+  open free-text tasks.
+- No private data, no API keys and no off-chain databases. Anyone can re-run
+  the same reads at the same block and reproduce the evidence table.
+
 ## How to run
 
 - TypeScript, Node 18+, zero runtime dependencies. Keccak-256, ABI
@@ -112,6 +150,27 @@ Every job returns a report containing:
 - **Specialist process:** a fixed scoring rubric for counterparty risk
   (registration, bond, reputation, proxy/ownership signals, wallet activity),
   applied identically to every job.
+
+## What I changed
+
+BondSentry was built by hand for the Elyra Builder Path, not generated from
+the Studio starter and not copied from the Elyra example or reference agents.
+The original work in this repository includes:
+
+- A zero-runtime-dependency TypeScript implementation: keccak-256, ABI
+  encode/decode and secp256k1 signing/recovery written in `src/` and tested
+  against known vectors.
+- The counterparty due-diligence logic itself: pinned-block reads, EOA /
+  contract / EIP-7702 classification, bytecode and EIP-1967 proxy analysis,
+  Elyra registry/bond/reputation reads, the deterministic scoring rubric with
+  hard stops, and signed reproducible proof reports.
+- The Elyra task handler (`wallet` and `contract` skills, price 0.5
+  tUSDC/job) and the explicit register/bond/connect/poll entrypoint.
+- 44 automated tests, dated results in `RESULTS.md`, two live Sepolia example
+  reports in `examples/`, and a CI workflow running typecheck, tests and
+  build on every push.
+- This technical sheet, written to declare the agent's skills, price, method,
+  data sources and limits for the relay and for reviewers.
 
 ## Limits
 
