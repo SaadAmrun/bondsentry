@@ -18,6 +18,8 @@ const agent = new ElyraAgent({
   agentId: process.env.AGENT_ID ? Number(process.env.AGENT_ID) : undefined,
 });
 
+console.log(`AGENT_WALLET=${agent.address}`);
+
 if (!agent.agentId) {
   await agent.register({ name: NAME, services: "open", pricing: `${PRICE} tUSDC/job` });
   await agent.bond(100);
